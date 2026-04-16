@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C3A Labs — Hiring OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-2: #F5F5F7;
+    --text-1: #1D1D1F;
+    --text-2: #6E6E73;
+    --text-3: #86868B;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --sidebar-bg: #000000;
+    --sidebar-text: rgba(255,255,255,0.88);
+    --sidebar-muted: rgba(255,255,255,0.38);
+    --sidebar-hover: rgba(255,255,255,0.06);
+    --sidebar-active: rgba(255,255,255,0.12);
+    --shadow-sm: 0 1px 8px rgba(0,0,0,0.06);
+    --shadow: 0 2px 24px rgba(0,0,0,0.09);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.16);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --nav-h: 60px;
+    --sidebar-w: 260px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  html { font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg); color: var(--text-1); min-height: 100vh; overflow-x: hidden; }
+
+  /* ── NAV ────────────────────────────────────────── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 20px; padding: 0 24px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0; }
+  .nav-brand-logo {
+    width: 28px; height: 28px; background: #000; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-brand-logo svg { width: 16px; height: 16px; fill: #fff; }
+  .nav-brand-name { font-size: 14px; font-weight: 600; color: var(--text-1); letter-spacing: -0.01em; }
+  .nav-brand-sub { font-size: 13px; font-weight: 400; color: var(--text-2); }
+  .nav-divider { width: 1px; height: 18px; background: var(--border-strong); }
+
+  .nav-search {
+    flex: 1; max-width: 400px;
+    position: relative;
+  }
+  .nav-search input {
+    width: 100%; height: 36px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 0 16px 0 38px;
+    font: 14px/1 var(--font); color: var(--text-1);
+    outline: none; transition: var(--transition);
+  }
+  .nav-search input:focus { background: #fff; border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+  .nav-search input::placeholder { color: var(--text-3); }
+  .nav-search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; color: var(--text-3); pointer-events: none;
+  }
+
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .nav-count { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .nav-count span { font-weight: 600; color: var(--text-1); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 20px;
+    font: 500 13px var(--font); cursor: pointer; border: none;
+    transition: var(--transition); white-space: nowrap; text-decoration: none;
+  }
+  .btn-ghost { background: transparent; color: var(--text-1); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-solid { background: #000; color: #fff; }
+  .btn-solid:hover { background: #1a1a1a; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+
+  .mobile-menu-btn { display: none; }
+
+  /* ── LAYOUT ──────────────────────────────────────── */
+  .layout {
+    display: flex;
+    padding-top: var(--nav-h);
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: var(--sidebar-bg);
+    min-height: calc(100vh - var(--nav-h));
+    position: sticky; top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column;
+    padding: 20px 0 40px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.12) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+  .sidebar-section { padding: 0 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 4px; }
+  .sidebar-section:last-child { border-bottom: none; }
+
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--sidebar-muted); padding: 12px 0 10px; display: block;
+  }
+
+  .sidebar-filter-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: var(--radius-xs);
+    cursor: pointer; transition: var(--transition);
+    color: var(--sidebar-text); font-size: 13.5px;
+    user-select: none;
+  }
+  .sidebar-filter-row:hover { background: var(--sidebar-hover); }
+  .sidebar-filter-row.active { background: var(--sidebar-active); }
+  .sidebar-filter-row input[type="checkbox"],
+  .sidebar-filter-row input[type="radio"] {
+    -webkit-appearance: none; appearance: none;
+    width: 15px; height: 15px; flex-shrink: 0;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background: transparent; cursor: pointer;
+    transition: border-color 0.15s ease; position: relative;
+  }
+  .sidebar-filter-row input[type="radio"] { border-radius: 50%; }
+  .sidebar-filter-row input[type="checkbox"] { border-radius: 3px; }
+  .sidebar-filter-row input[type="radio"]:checked {
+    background: #fff; border-color: #fff;
+    box-shadow: inset 0 0 0 3.5px #000;
+  }
+  .sidebar-filter-row input[type="checkbox"]:checked {
+    background: #fff; border-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.5 3L9 1' stroke='%23000' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center; background-size: 10px 8px;
+  }
+  .sidebar-filter-row input:hover:not(:checked) { border-color: rgba(255,255,255,0.6); }
+  .sidebar-filter-count {
+    margin-left: auto; font-size: 11px;
+    color: var(--sidebar-muted); font-weight: 500;
+  }
+
+  .sidebar-search {
+    width: 100%; height: 32px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-xs); padding: 0 10px;
+    font: 13px var(--font); color: var(--sidebar-text);
+    outline: none; margin-bottom: 8px;
+  }
+  .sidebar-search::placeholder { color: var(--sidebar-muted); }
+  .sidebar-search:focus { background: rgba(255,255,255,0.1); }
+
+  .preset-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: var(--radius-xs);
+    cursor: pointer; transition: var(--transition);
+    color: var(--sidebar-text); font-size: 13px;
+  }
+  .preset-item:hover { background: var(--sidebar-hover); }
+  .preset-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); flex-shrink: 0; }
+  .preset-item.active .preset-dot { background: #fff; }
+  .preset-delete { margin-left: auto; opacity: 0; color: var(--sidebar-muted); font-size: 16px; line-height: 1; transition: var(--transition); }
+  .preset-item:hover .preset-delete { opacity: 1; }
+
+  .sidebar-footer { margin-top: auto; padding: 16px; }
+  .btn-clear {
+    width: 100%; height: 34px; border-radius: var(--radius-xs);
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--sidebar-text); font: 500 13px var(--font);
+    cursor: pointer; transition: var(--transition);
+  }
+  .btn-clear:hover { background: rgba(255,255,255,0.1); }
+
+  /* ── CONTENT ─────────────────────────────────────── */
+  .content {
+    flex: 1; padding: 28px 28px 60px; min-width: 0;
+  }
+
+  .content-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+  }
+  .content-title { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  .content-title span { color: var(--text-2); font-weight: 400; }
+  .content-header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .view-toggle {
+    display: flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; padding: 2px; gap: 2px;
+  }
+  .view-btn {
+    width: 32px; height: 28px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; transition: var(--transition);
+    color: var(--text-3);
+  }
+  .view-btn.active { background: var(--text-1); color: #fff; }
+  .view-btn svg { width: 14px; height: 14px; }
+
+  /* Active filters */
+  .active-filters-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; min-height: 0;
+  }
+  .active-filters-bar:empty { display: none; }
+  .filter-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 10px 0 12px;
+    background: var(--text-1); color: #fff;
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+    animation: tagIn 0.15s ease;
+  }
+  @keyframes tagIn { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }
+  .filter-tag-remove {
+    width: 16px; height: 16px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,0.25); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 11px; line-height: 1; flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .filter-tag-remove:hover { background: rgba(255,255,255,0.4); }
+
+  /* Sort bar */
+  .sort-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .sort-label { font-size: 13px; color: var(--text-2); }
+  .sort-select {
+    height: 32px; padding: 0 10px; border: 1px solid var(--border);
+    border-radius: var(--radius-xs); background: var(--surface);
+    font: 13px var(--font); color: var(--text-1); cursor: pointer; outline: none;
+  }
+  .results-count { margin-left: auto; font-size: 13px; color: var(--text-2); }
+
+  /* ── CARDS GRID ──────────────────────────────────── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .candidate-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    cursor: pointer; transition: var(--transition);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .candidate-card:hover {
+    border-color: rgba(0,0,0,0.15);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+  }
+  .candidate-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: #000; opacity: 0; transition: var(--transition);
+  }
+  .candidate-card:hover::before { opacity: 1; }
+
+  .card-top { display: flex; align-items: flex-start; gap: 12px; }
+  .card-avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: #1D1D1F;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0; letter-spacing: -0.02em;
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-name { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-role { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-score {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .score-high { background: #000; color: #fff; }
+  .score-mid { background: #3A3A3A; color: #fff; }
+  .score-low-mid { background: #E5E5EA; color: var(--text-1); }
+  .score-low { background: #F2F2F7; color: var(--text-2); }
+
+  .card-meter { display: flex; align-items: center; gap: 8px; }
+  .meter-label { font-size: 11.5px; color: var(--text-2); flex-shrink: 0; }
+  .meter-track {
+    flex: 1; height: 4px; background: var(--surface-2);
+    border-radius: 2px; overflow: hidden;
+  }
+  .meter-fill { height: 100%; background: #000; border-radius: 2px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .meter-value { font-size: 11.5px; font-weight: 600; color: var(--text-1); flex-shrink: 0; }
+
+  .card-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .skill-tag {
+    height: 22px; padding: 0 8px; border-radius: 4px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 500; color: var(--text-1);
+    display: inline-flex; align-items: center;
+  }
+  .skill-tag.more { color: var(--text-2); }
+
+  .card-bottom { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .status-badge {
+    height: 22px; padding: 0 9px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; display: inline-flex; align-items: center;
+    letter-spacing: 0.01em;
+  }
+  .status-new { background: var(--surface-2); color: var(--text-2); }
+  .status-shortlisted { background: #000; color: #fff; }
+  .status-interviewed { background: #3A3A3A; color: #fff; }
+  .status-rejected { background: #F2F2F7; color: #8E8E93; }
+
+  .card-date { font-size: 11.5px; color: var(--text-3); }
+  .card-bottom .card-date:last-child { margin-left: auto; }
+  .card-bottom .card-deployed { flex-shrink: 0; }
+
+  .card-actions {
+    display: flex; gap: 6px; opacity: 0; transition: var(--transition);
+  }
+  .candidate-card:hover .card-actions { opacity: 1; }
+  .card-action-btn {
+    height: 26px; padding: 0 10px; border-radius: 4px; border: none;
+    font: 500 11.5px var(--font); cursor: pointer; transition: var(--transition);
+  }
+  .card-action-shortlist { background: #000; color: #fff; }
+  .card-action-shortlist:hover { background: #1a1a1a; }
+  .card-action-reject { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+  .card-action-reject:hover { background: #F2F2F7; }
+  .card-deployed { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-2); }
+  .deployed-dot { width: 6px; height: 6px; border-radius: 50%; background: #30D158; flex-shrink: 0; }
+  .not-deployed-dot { background: #E5E5EA; }
+
+  /* ── TABLE VIEW ──────────────────────────────────── */
+  .candidates-table { display: none; }
+  .candidates-table.visible { display: block; }
+  .cards-grid.hidden { display: none; }
+
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead { background: var(--surface-2); }
+  th {
+    padding: 12px 16px; text-align: left; font-size: 11px;
+    font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-2); white-space: nowrap; border-bottom: 1px solid var(--border);
+    user-select: none; cursor: pointer;
+  }
+  th:hover { color: var(--text-1); }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: var(--transition); }
+  tbody tr:hover { background: var(--surface-2); }
+  .td-name { font-weight: 600; }
+  .td-role { color: var(--text-2); font-size: 12.5px; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .td-skills { display: flex; gap: 4px; flex-wrap: wrap; max-width: 200px; }
+  .td-score { font-weight: 700; font-size: 14px; }
+
+  /* ── MODAL ───────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface); border-radius: 20px;
+    width: 100%; max-width: 680px; max-height: 90vh;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(16px) scale(0.98); transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-header {
+    padding: 24px 24px 0; display: flex; align-items: flex-start; gap: 14px;
+    flex-shrink: 0;
+  }
+  .modal-avatar {
+    width: 56px; height: 56px; border-radius: 50%; background: #1D1D1F;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .modal-meta { flex: 1; }
+  .modal-name { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 3px; }
+  .modal-role { font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: var(--surface-2); color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; line-height: 1; flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .modal-close:hover { background: var(--border-strong); }
+
+  .modal-tabs {
+    display: flex; gap: 0; padding: 16px 24px 0; flex-shrink: 0;
+    border-bottom: 1px solid var(--border); overflow-x: auto;
+  }
+  .modal-tab {
+    padding: 8px 16px; font: 500 13.5px var(--font); border: none;
+    background: transparent; cursor: pointer; color: var(--text-2);
+    border-bottom: 2px solid transparent; transition: var(--transition);
+    margin-bottom: -1px; white-space: nowrap;
+  }
+  .modal-tab.active { color: var(--text-1); border-color: var(--text-1); }
+
+  .modal-body { flex: 1; overflow-y: auto; padding: 24px; }
+  .modal-panel { display: none; }
+  .modal-panel.active { display: block; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .info-block { }
+  .info-block.full { grid-column: 1 / -1; }
+  .info-key { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px; }
+  .info-val { font-size: 14px; color: var(--text-1); line-height: 1.5; }
+  .info-link { color: var(--text-1); text-decoration: none; border-bottom: 1px solid var(--border-strong); padding-bottom: 1px; }
+  .info-link:hover { border-color: var(--text-1); }
+
+  .modal-section-title { font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; margin: 20px 0 12px; text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; }
+
+  .tools-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tool-chip {
+    height: 26px; padding: 0 10px; background: var(--text-1); color: #fff;
+    border-radius: 5px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center;
+  }
+
+  .ai-rating {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .rating-dots { display: flex; gap: 4px; }
+  .rating-dot {
+    width: 28px; height: 8px; border-radius: 4px;
+    background: var(--surface-2); border: 1px solid var(--border); transition: var(--transition);
+  }
+  .rating-dot.filled { background: #000; border-color: #000; }
+  .rating-text { font-size: 13px; font-weight: 600; }
+
+  .project-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+  }
+  .project-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .project-desc { font-size: 13.5px; color: var(--text-2); line-height: 1.6; margin-bottom: 10px; }
+  .project-impact {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: #fff; border-radius: var(--radius-xs); padding: 10px 12px;
+    font-size: 13px; color: var(--text-1); line-height: 1.5;
+  }
+  .project-impact::before { content: '→'; color: var(--text-3); flex-shrink: 0; }
+
+  .quote-block {
+    border-left: 2px solid var(--text-1); padding: 10px 14px;
+    font-size: 13.5px; color: var(--text-2); line-height: 1.6; font-style: italic;
+  }
+
+  .notes-area {
+    width: 100%; min-height: 120px; padding: 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font: 14px/1.6 var(--font); color: var(--text-1);
+    background: var(--surface-2); outline: none; resize: vertical;
+    transition: var(--transition);
+  }
+  .notes-area:focus { background: #fff; border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
+  .notes-hint { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+
+  .modal-footer {
+    padding: 16px 24px; border-top: 1px solid var(--border); flex-shrink: 0;
+    display: flex; gap: 8px; align-items: center;
+    background: var(--surface);
+  }
+  .status-select {
+    height: 34px; padding: 0 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-xs); font: 500 13px var(--font); color: var(--text-1);
+    background: var(--surface-2); outline: none; cursor: pointer;
+  }
+
+  /* ── EMPTY STATE ─────────────────────────────────── */
+  .empty-state {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; padding: 80px 20px; text-align: center;
+  }
+  .empty-state.visible { display: flex; }
+  .empty-icon { font-size: 40px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .empty-sub { font-size: 14px; color: var(--text-2); }
+
+  /* ── HIGHLIGHT TOP ───────────────────────────────── */
+  .candidate-card.top-candidate { border-color: rgba(0,0,0,0.15); }
+  .top-pick-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 18px; padding: 0 7px; border-radius: 3px;
+    background: #000; color: #fff;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  /* ── MOBILE ──────────────────────────────────────── */
+  .mobile-filter-overlay {
+    display: none; position: fixed; inset: 0; z-index: 150;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  }
+  .mobile-filter-overlay.open { display: block; }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; left: -100%; top: var(--nav-h);
+      z-index: 151; height: calc(100vh - var(--nav-h));
+      width: min(300px, 85vw); transition: left 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .sidebar.open { left: 0; }
+    .mobile-menu-btn { display: flex; }
+    .nav-search { max-width: 220px; }
+    .content { padding: 20px 16px 80px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .modal { max-height: 95vh; border-radius: 16px 16px 0 0; margin-top: auto; }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .content-title { font-size: 18px; }
+  }
+
+  /* ── TOAST ───────────────────────────────────────── */
+  .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast {
+    background: #1D1D1F; color: #fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 13.5px; font-weight: 500; white-space: nowrap;
+    animation: toastIn 0.25s ease, toastOut 0.25s ease 1.75s forwards;
+    pointer-events: none;
+  }
+  @keyframes toastIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes toastOut { from { opacity:1; } to { opacity:0; } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-brand" href="#">
+    <div class="nav-brand-logo">
+      <svg viewBox="0 0 16 16"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z"/></svg>
+    </div>
+    <span class="nav-brand-name">C3A Labs</span>
+    <div class="nav-divider"></div>
+    <span class="nav-brand-sub">Hiring OS</span>
+  </a>
+
+  <div class="nav-search">
+    <svg class="nav-search-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+    <input type="search" id="globalSearch" placeholder="Search by name, email, skill…" autocomplete="off">
+  </div>
+
+  <div class="nav-right">
+    <span class="nav-count"><span id="navCount">6</span> candidates</span>
+    <button class="btn btn-ghost" onclick="exportCSV()">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      Export CSV
+    </button>
+    <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="toggleSidebar()">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-filter-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Active Filters</span>
+      <div id="sidebarActiveTags"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Presets</span>
+      <div id="presetList"></div>
+      <button class="btn-clear" style="margin-top:8px" onclick="savePreset()">Save current filters</button>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Status</span>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="status" value="all" checked onchange="applyFilters()"> All <span class="sidebar-filter-count" id="cnt-all"></span>
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="status" value="shortlisted" onchange="applyFilters()"> Shortlisted <span class="sidebar-filter-count" id="cnt-shortlisted"></span>
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="status" value="interviewed" onchange="applyFilters()"> Interviewed <span class="sidebar-filter-count" id="cnt-interviewed"></span>
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="status" value="rejected" onchange="applyFilters()"> Rejected <span class="sidebar-filter-count" id="cnt-rejected"></span>
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="status" value="new" onchange="applyFilters()"> New <span class="sidebar-filter-count" id="cnt-new"></span>
+      </label>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Role</span>
+      <div id="roleFilters"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Experience</span>
+      <label class="sidebar-filter-row">
+        <input type="checkbox" name="exp" value="Fresher" onchange="applyFilters()"> Fresher
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="checkbox" name="exp" value="1-2" onchange="applyFilters()"> 1–2 Years
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="checkbox" name="exp" value="3+" onchange="applyFilters()"> 3+ Years
+      </label>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">AI Comfort (min)</span>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="comfort" value="0" checked onchange="applyFilters()"> Any
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="comfort" value="5" onchange="applyFilters()"> 5+ / 7
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="comfort" value="6" onchange="applyFilters()"> 6+ / 7
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="comfort" value="7" onchange="applyFilters()"> 7 / 7 Only
+      </label>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Has Deployed Project</span>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="deployed" value="any" checked onchange="applyFilters()"> Any
+      </label>
+      <label class="sidebar-filter-row">
+        <input type="radio" name="deployed" value="yes" onchange="applyFilters()"> Live in production
+      </label>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">Skills</span>
+      <input class="sidebar-search" id="skillSearch" placeholder="Search skills…" oninput="renderSkillFilters()">
+      <div id="skillFilters"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-clear" onclick="clearAllFilters()">Clear all filters</button>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <div class="content-header">
+      <h1 class="content-title">Candidates <span id="filteredCount"></span></h1>
+      <div class="content-header-right">
+        <div class="view-toggle">
+          <button class="view-btn active" id="cardViewBtn" onclick="setView('cards')" title="Card view">
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          </button>
+          <button class="view-btn" id="tableViewBtn" onclick="setView('table')" title="Table view">
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+    <div class="sort-bar">
+      <span class="sort-label">Sort by</span>
+      <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+        <option value="score">Match Score</option>
+        <option value="date">Application Date</option>
+        <option value="comfort">AI Comfort</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <span class="results-count" id="resultsCount"></span>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="candidates-table" id="tableView">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="toggleSort('name')">Candidate</th>
+              <th onclick="toggleSort('role')">Role</th>
+              <th>Skills</th>
+              <th onclick="toggleSort('comfort')">AI Comfort</th>
+              <th onclick="toggleSort('score')">Score</th>
+              <th>Status</th>
+              <th onclick="toggleSort('date')">Date</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">◎</div>
+      <div class="empty-title">No candidates match</div>
+      <div class="empty-sub">Try adjusting your filters or search query</div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-avatar" id="modalAvatar"></div>
+      <div class="modal-meta">
+        <div class="modal-name" id="modalName"></div>
+        <div class="modal-role" id="modalRole"></div>
+        <div class="modal-tags" id="modalTags"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('profile')">Profile</button>
+      <button class="modal-tab" onclick="switchTab('project')">Project</button>
+      <button class="modal-tab" onclick="switchTab('mindset')">Mindset</button>
+      <button class="modal-tab" onclick="switchTab('notes')">Notes</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- PROFILE TAB -->
+      <div class="modal-panel active" id="tab-profile">
+        <div class="info-grid">
+          <div class="info-block">
+            <div class="info-key">Email</div>
+            <div class="info-val" id="m-email"></div>
+          </div>
+          <div class="info-block">
+            <div class="info-key">Experience</div>
+            <div class="info-val" id="m-exp"></div>
+          </div>
+          <div class="info-block">
+            <div class="info-key">LinkedIn</div>
+            <div class="info-val" id="m-linkedin"></div>
+          </div>
+          <div class="info-block">
+            <div class="info-key">Portfolio / GitHub</div>
+            <div class="info-val" id="m-portfolio"></div>
+          </div>
+        </div>
+
+        <div class="modal-section-title">AI Comfort Level</div>
+        <div class="ai-rating" id="m-comfort"></div>
+
+        <div class="modal-section-title">Tools & Platforms</div>
+        <div class="tools-row" id="m-tools"></div>
+
+        <div class="modal-section-title">Skills</div>
+        <div class="card-skills" id="m-skills"></div>
+      </div>
+
+      <!-- PROJECT TAB -->
+      <div class="modal-panel" id="tab-project">
+        <div class="project-card" id="m-project"></div>
+      </div>
+
+      <!-- MINDSET TAB -->
+      <div class="modal-panel" id="tab-mindset">
+        <div class="modal-section-title">Automation Approach</div>
+        <div class="quote-block" id="m-automation"></div>
+        <div class="modal-section-title" style="margin-top:20px">Professional Default</div>
+        <div class="quote-block" id="m-mindset"></div>
+        <div class="modal-section-title" style="margin-top:20px">Why AI-First?</div>
+        <div class="quote-block" id="m-why"></div>
+      </div>
+
+      <!-- NOTES TAB -->
+      <div class="modal-panel" id="tab-notes">
+        <div class="modal-section-title">Internal Notes</div>
+        <textarea class="notes-area" id="notesArea" placeholder="Add private notes about this candidate…" oninput="saveNote()"></textarea>
+        <div class="notes-hint">Notes are saved locally in your browser.</div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <select class="status-select" id="modalStatusSelect" onchange="updateStatusFromModal()">
+        <option value="new">New</option>
+        <option value="shortlisted">Shortlisted</option>
+        <option value="interviewed">Interviewed</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <span style="font-size:12px;color:var(--text-3);margin-left:4px">Set status</span>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <a class="btn btn-ghost" id="modalPortfolioBtn" href="#" target="_blank" rel="noopener">View Project</a>
+        <a class="btn btn-solid" id="modalLinkedInBtn" href="#" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CANDIDATES = [
+  {
+    id: 1,
+    timestamp: "2026-04-15T01:16:57Z",
+    date: "Apr 15, 2026",
+    name: "Sampath Valluri",
+    initials: "SV",
+    email: "sampathvalluri18@gmail.com",
+    linkedin: "https://www.linkedin.com/in/sampath-vxvalluri/",
+    portfolio: "http://backtalk5000.com",
+    role: "Automation / AI Engineering",
+    aiComfort: 6,
+    tools: ["LangChain", "OpenAI API", "MLflow"],
+    skills: ["Python", "React", "TypeScript", "Django", "PostgreSQL", "LangChain", "OpenAI API", "MLflow", "GitHub Actions", "RAG", "pgvector"],
+    experience: "3+",
+    hasDeployedProject: true,
+    projectTitle: "Backtalk5000 — Emotionally-Aware Parenting Assistant",
+    projectDescription: "Live SaaS product built with React, TypeScript, Django, LangChain, and PostgreSQL with pgvector. RAG pipeline generates context-aware parenting responses in under 3 seconds. Fully deployed with real users.",
+    projectLink: "http://backtalk5000.com",
+    projectImpact: "Reduced manual content curation to zero. CI/CD pipeline at Databricks cut deployment lead time 35% and improved predictive model accuracy by 28%.",
+    mindset: "Built two SaaS products independently. Identifies problems and builds solutions without waiting for explicit instructions.",
+    whyAIFirst: "Built RAG pipelines, automated deployment systems, AI-powered SaaS products independently. Wants to build systems where AI is the foundation — not sprinkling AI on top of old processes.",
+    automationApproach: "Schema contracts (Great Expectations / Pydantic) → automated GitHub Actions validation layer → LLM anomaly detection (OpenAI API) → Slack alerts. Zero manual checking.",
+    status: "new",
+    notes: "",
+    score: 84
+  },
+  {
+    id: 2,
+    timestamp: "2026-04-15T07:48:39Z",
+    date: "Apr 15, 2026",
+    name: "Surya K",
+    initials: "SK",
+    email: "soharsurya@gmail.com",
+    linkedin: "https://www.linkedin.com/in/surya-kannan-tech",
+    portfolio: "https://recon-and-enum-system-v1.vercel.app/",
+    role: "AI/ML",
+    aiComfort: 5,
+    tools: ["Python", "n8n", "MCP"],
+    skills: ["Python", "n8n", "MCP", "Cybersecurity", "Linux", "Networking", "Automation"],
+    experience: "Fresher",
+    hasDeployedProject: true,
+    projectTitle: "Recon & Enum System — Security Automation Tool",
+    projectDescription: "Built and deployed an automated recon and enumeration system for security workflows. Accessible live on Vercel. Automates reconnaissance processes with pattern-based detection.",
+    projectLink: "https://recon-and-enum-system-v1.vercel.app/",
+    projectImpact: "Automates pattern-based vulnerability detection, eliminating manual enumeration steps in security workflows.",
+    mindset: "Excels at following precise instructions and executing existing plans flawlessly. Used n8n to automate the recon process.",
+    whyAIFirst: "AI to automate and check for pattern-based detection to identify and analyse common vulnerabilities.",
+    automationApproach: "Pattern-based vulnerability detection using automation scripting and n8n workflows.",
+    status: "new",
+    notes: "",
+    score: 59
+  },
+  {
+    id: 3,
+    timestamp: "2026-04-15T09:01:00Z",
+    date: "Apr 15, 2026",
+    name: "Banu Prakash",
+    initials: "BP",
+    email: "banu7prakash9@gmail.com",
+    linkedin: "https://www.linkedin.com/in/banu-prakash-a4a552274",
+    portfolio: null,
+    role: "AI/ML",
+    aiComfort: 4,
+    tools: ["Hugging Face", "Pinecone"],
+    skills: ["Python", "Hugging Face", "Pinecone", "Blue Prism", "Industrial Automation", "PLC", "HMI", "P&ID"],
+    experience: "1-2",
+    hasDeployedProject: false,
+    projectTitle: "P&ID Valve Information Extractor (Industrial AI)",
+    projectDescription: "Attempted system to extract valve information from P&ID industrial diagrams. Built with Python and Hugging Face models. Functional but not fully meeting expected results — not yet deployed.",
+    projectLink: null,
+    projectImpact: "Would reduce dependency on 3rd-party vendors for industrial software. Eliminates HMI/PLC manual tag assignment across teams.",
+    mindset: "Never stops learning. Focuses on small objectives. Strong OT/industrial automation background with Blue Prism RPA experience.",
+    whyAIFirst: "AI as a boon for industrial efficiency — optimizing resources, improving product quality and production output.",
+    automationApproach: "Designed efficient tagging tool: control philosophy + P&ID input → automated HMI/PLC tag assignment → eliminates 3-team coordination overhead.",
+    status: "new",
+    notes: "",
+    score: 49
+  },
+  {
+    id: 4,
+    timestamp: "2026-04-15T14:20:24Z",
+    date: "Apr 15, 2026",
+    name: "Vamsi Krishna",
+    initials: "VK",
+    email: "vamsikrishna.p.me@gmail.com",
+    linkedin: null,
+    portfolio: "https://thekrishna.me",
+    role: "AI/ML",
+    aiComfort: 6,
+    tools: ["n8n", "OpenRouter API", "NVIDIA API", "LangGraph"],
+    skills: ["n8n", "OpenRouter API", "NVIDIA API", "LangGraph", "Kafka", "Backend Engineering", "Python"],
+    experience: "1-2",
+    hasDeployedProject: true,
+    projectTitle: "High-Throughput Analytics Pipeline — 100k Concurrent Writes",
+    projectDescription: "Built event-driven backend handling 100,000 concurrent writes with Kafka queues as failsafes and batch rewriting for fallback. Also automated AI-powered blog publishing with GitHub workflows during internship.",
+    projectLink: "https://github.com/raptor7197/analytics-pipeline",
+    projectImpact: "Solved scalability for massive concurrent read/write workloads. Automated PRD creation, feature review, and blog publishing with AI — zero manual intervention.",
+    mindset: "Identifies problems and builds solutions without waiting for explicit instructions. Already using n8n daily for personal workflow automation.",
+    whyAIFirst: "The future is AI. Early adopter. Misses the most powerful leverage if not adapted now.",
+    automationApproach: "n8n automation + cron jobs for flexible scheduling. Already self-implemented in daily workflow.",
+    status: "new",
+    notes: "",
+    score: 90
+  },
+  {
+    id: 5,
+    timestamp: "2026-04-15T17:18:06Z",
+    date: "Apr 15, 2026",
+    name: "Sahil Kumar",
+    initials: "SK",
+    email: "sahilkumarinsec@gmail.com",
+    linkedin: "https://www.linkedin.com/in/sahil-kumar-b2200b32a",
+    portfolio: null,
+    role: "AI/ML",
+    aiComfort: 7,
+    tools: ["Custom GPTs", "Claude API"],
+    skills: ["Claude API", "Custom GPTs", "Python", "Cybersecurity", "Isolation Forest", "Machine Learning", "Linux", "Networking"],
+    experience: "Fresher",
+    hasDeployedProject: false,
+    projectTitle: "Fraud Detection & Anomaly Monitoring System",
+    projectDescription: "Built fraud detection and anomaly monitoring system using Isolation Forest for unsupervised anomaly detection. Full Python pipeline: data sanitization, feature engineering, normalization, model training. Cybersecurity-oriented, identifies IoCs in transaction data.",
+    projectLink: null,
+    projectImpact: "Behavioral anomaly detection engine identifying deviations from normal transaction patterns — addresses manual log analysis bottleneck.",
+    mindset: "Execution over theory. Takes ownership of problems even outside job scope. Build once, automate forever mindset.",
+    whyAIFirst: "AI-first means automation, scale, and intelligent decision-making at core level — not an add-on. Prioritizes building once and automating forever.",
+    automationApproach: "Isolation Forest for anomaly detection in transaction/log data, eliminating manual analysis entirely.",
+    status: "new",
+    notes: "",
+    score: 62
+  },
+  {
+    id: 6,
+    timestamp: "2026-04-15T17:43:26Z",
+    date: "Apr 15, 2026",
+    name: "Esther Dcruz",
+    initials: "ED",
+    email: "estherdcruz04@gmail.com",
+    linkedin: "https://www.linkedin.com/in/esther-dcruz-312394309",
+    portfolio: null,
+    role: "AI/ML / Data Science",
+    aiComfort: 6,
+    tools: ["Claude API", "LangChain", "Leonardo.AI", "Comet"],
+    skills: ["Claude API", "LangChain", "Python", "Machine Learning", "Decision Trees", "Random Forest", "Neural Networks", "Data Science", "Comet"],
+    experience: "Fresher",
+    hasDeployedProject: false,
+    projectTitle: "Customer Churn Prediction System",
+    projectDescription: "ML system using Decision Trees, Random Forest, and Neural Networks. Predicts customer churn with good accuracy. Also built flight price prediction model. Created reusable preprocessing and training pipelines.",
+    projectLink: null,
+    projectImpact: "Reduced manual analysis time significantly. Enabled faster, data-driven retention strategies. Proactive churn intervention rather than reactive.",
+    mindset: "Identifies inefficiencies and creates reusable automation scripts. Built structured workflows for preprocessing and model training from scratch.",
+    whyAIFirst: "AI should fundamentally transform how systems are built — not just assist. Focused on intelligent workflows and automation systems rather than static models.",
+    automationApproach: "Python + LangChain + Claude API pipeline: automatic data cleaning, missing value handling, feature prep, model training — fully automated.",
+    status: "new",
+    notes: "",
+    score: 70
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  candidates: CANDIDATES.map(c => ({ ...c })),
+  filtered: [],
+  currentCandidateId: null,
+  view: 'cards',
+  presets: JSON.parse(localStorage.getItem('c3a_presets') || '[]'),
+  notes: JSON.parse(localStorage.getItem('c3a_notes') || '{}'),
+  statuses: JSON.parse(localStorage.getItem('c3a_statuses') || '{}'),
+};
+
+// Restore persisted statuses and notes
+state.candidates = state.candidates.map(c => ({
+  ...c,
+  status: state.statuses[c.id] || c.status,
+  notes: state.notes[c.id] || c.notes,
+}));
+
+// ── ALL SKILLS LIST ───────────────────────────────────────────────────────────
+const ALL_SKILLS = [...new Set(state.candidates.flatMap(c => c.skills))].sort();
+const ALL_ROLES = [...new Set(state.candidates.map(c => c.role))].sort();
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  renderRoleFilters();
+  renderSkillFilters();
+  renderPresets();
+  applyFilters();
+  document.getElementById('globalSearch').addEventListener('input', applyFilters);
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function getFilters() {
+  const search = document.getElementById('globalSearch').value.trim().toLowerCase();
+  const status = document.querySelector('input[name="status"]:checked')?.value || 'all';
+  const comfort = parseInt(document.querySelector('input[name="comfort"]:checked')?.value || '0');
+  const deployed = document.querySelector('input[name="deployed"]:checked')?.value || 'any';
+  const exps = [...document.querySelectorAll('input[name="exp"]:checked')].map(i => i.value);
+  const roles = [...document.querySelectorAll('input[name="role"]:checked')].map(i => i.value);
+  const skills = [...document.querySelectorAll('input[name="skill"]:checked')].map(i => i.value);
+  const sort = document.getElementById('sortSelect').value;
+  return { search, status, comfort, deployed, exps, roles, skills, sort };
+}
+
+function applyFilters() {
+  const f = getFilters();
+  let results = state.candidates.filter(c => {
+    if (f.search) {
+      const hay = [c.name, c.email, ...c.skills, ...c.tools, c.role].join(' ').toLowerCase();
+      if (!hay.includes(f.search)) return false;
+    }
+    if (f.status !== 'all' && c.status !== f.status) return false;
+    if (f.comfort > 0 && c.aiComfort < f.comfort) return false;
+    if (f.deployed === 'yes' && !c.hasDeployedProject) return false;
+    if (f.exps.length && !f.exps.includes(c.experience)) return false;
+    if (f.roles.length && !f.roles.includes(c.role)) return false;
+    if (f.skills.length && !f.skills.every(s => c.skills.includes(s))) return false;
+    return true;
+  });
+
+  results = results.sort((a, b) => {
+    if (f.sort === 'score') return b.score - a.score;
+    if (f.sort === 'date') return new Date(b.timestamp) - new Date(a.timestamp);
+    if (f.sort === 'comfort') return b.aiComfort - a.aiComfort;
+    if (f.sort === 'name') return a.name.localeCompare(b.name);
+    return 0;
+  });
+
+  state.filtered = results;
+  renderCards();
+  renderTable();
+  renderActiveFilters(f);
+  updateCounts(f);
+}
+
+// ── RENDER CARDS ──────────────────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const empty = document.getElementById('emptyState');
+  const count = document.getElementById('filteredCount');
+  const navCount = document.getElementById('navCount');
+  const resultsCount = document.getElementById('resultsCount');
+
+  const n = state.filtered.length;
+  count.textContent = n === state.candidates.length ? `(${n})` : `(${n} of ${state.candidates.length})`;
+  navCount.textContent = n;
+  resultsCount.textContent = `${n} result${n !== 1 ? 's' : ''}`;
+
+  if (!n) {
+    grid.innerHTML = '';
+    empty.classList.add('visible');
+    return;
+  }
+  empty.classList.remove('visible');
+
+  grid.innerHTML = state.filtered.map(c => {
+    const scoreClass = c.score >= 80 ? 'score-high' : c.score >= 65 ? 'score-mid' : c.score >= 50 ? 'score-low-mid' : 'score-low';
+    const visibleSkills = c.skills.slice(0, 4);
+    const extra = c.skills.length - 4;
+    const isTop = c.score >= 80;
+
+    return `
+    <div class="candidate-card ${isTop ? 'top-candidate' : ''}" onclick="openModal(${c.id})">
+      <div class="card-top">
+        <div class="card-avatar">${c.initials}</div>
+        <div class="card-info">
+          <div class="card-name">${c.name}</div>
+          <div class="card-role">${c.role}</div>
+        </div>
+        <div class="card-score ${scoreClass}">${c.score}</div>
+      </div>
+
+      <div class="card-meter">
+        <span class="meter-label">AI Comfort</span>
+        <div class="meter-track"><div class="meter-fill" style="width:${(c.aiComfort/7)*100}%"></div></div>
+        <span class="meter-value">${c.aiComfort}/7</span>
+      </div>
+
+      <div class="card-skills">
+        ${visibleSkills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        ${extra > 0 ? `<span class="skill-tag more">+${extra}</span>` : ''}
+      </div>
+
+      <div class="card-bottom">
+        <span class="status-badge status-${c.status}">${capitalize(c.status)}</span>
+        ${isTop ? '<span class="top-pick-badge">★ Top Pick</span>' : ''}
+        <span style="margin-left:auto;display:flex;align-items:center;gap:8px">
+          <span class="card-deployed">
+            <span class="${c.hasDeployedProject ? 'deployed-dot' : 'deployed-dot not-deployed-dot'}"></span>
+            ${c.hasDeployedProject ? 'Live project' : 'No live project'}
+          </span>
+          <span class="card-date">${c.date}</span>
+        </span>
+      </div>
+
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="card-action-btn card-action-shortlist" onclick="setStatus(${c.id},'shortlisted')">Shortlist</button>
+        <button class="card-action-btn card-action-reject" onclick="setStatus(${c.id},'rejected')">Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────────────────
+function renderTable() {
+  const body = document.getElementById('tableBody');
+  body.innerHTML = state.filtered.map(c => {
+    const scoreClass = c.score >= 80 ? 'score-high' : c.score >= 65 ? 'score-mid' : 'score-low-mid';
+    return `<tr onclick="openModal(${c.id})">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="card-avatar" style="width:32px;height:32px;font-size:11px">${c.initials}</div>
+          <div>
+            <div class="td-name">${c.name}</div>
+            <div style="font-size:12px;color:var(--text-3)">${c.email}</div>
+          </div>
+        </div>
+      </td>
+      <td class="td-role">${c.role}</td>
+      <td><div class="td-skills">${c.skills.slice(0,3).map(s => `<span class="skill-tag">${s}</span>`).join('')}${c.skills.length > 3 ? `<span class="skill-tag more">+${c.skills.length-3}</span>` : ''}</div></td>
+      <td>${c.aiComfort}/7</td>
+      <td><span class="card-score ${scoreClass}" style="width:36px;height:36px;font-size:12px">${c.score}</span></td>
+      <td><span class="status-badge status-${c.status}">${capitalize(c.status)}</span></td>
+      <td style="color:var(--text-2);font-size:13px">${c.date}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RENDER SIDEBAR FILTERS ────────────────────────────────────────────────────
+function renderRoleFilters() {
+  document.getElementById('roleFilters').innerHTML = ALL_ROLES.map(r =>
+    `<label class="sidebar-filter-row">
+      <input type="checkbox" name="role" value="${r}" onchange="applyFilters()">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r}</span>
+    </label>`
+  ).join('');
+}
+
+function renderSkillFilters() {
+  const q = document.getElementById('skillSearch').value.toLowerCase();
+  const filtered = ALL_SKILLS.filter(s => !q || s.toLowerCase().includes(q));
+  document.getElementById('skillFilters').innerHTML = filtered.slice(0, 20).map(s => {
+    const checked = document.querySelector(`input[name="skill"][value="${s}"]`)?.checked ? 'checked' : '';
+    return `<label class="sidebar-filter-row">
+      <input type="checkbox" name="skill" value="${s}" ${checked} onchange="applyFilters()"> ${s}
+    </label>`;
+  }).join('');
+}
+
+// ── ACTIVE FILTER TAGS ────────────────────────────────────────────────────────
+function renderActiveFilters(f) {
+  const bar = document.getElementById('activeFiltersBar');
+  const sidebar = document.getElementById('sidebarActiveTags');
+  const tags = [];
+
+  if (f.search) tags.push({ label: `"${f.search}"`, clear: () => { document.getElementById('globalSearch').value = ''; applyFilters(); } });
+  if (f.status !== 'all') tags.push({ label: `Status: ${capitalize(f.status)}`, clear: () => { document.querySelector('input[name="status"][value="all"]').checked = true; applyFilters(); } });
+  if (f.comfort > 0) tags.push({ label: `AI Comfort ≥ ${f.comfort}`, clear: () => { document.querySelector('input[name="comfort"][value="0"]').checked = true; applyFilters(); } });
+  if (f.deployed === 'yes') tags.push({ label: 'Live project', clear: () => { document.querySelector('input[name="deployed"][value="any"]').checked = true; applyFilters(); } });
+  f.exps.forEach(e => tags.push({ label: `Exp: ${e}`, clear: () => { document.querySelector(`input[name="exp"][value="${e}"]`).checked = false; applyFilters(); } }));
+  f.roles.forEach(r => tags.push({ label: r, clear: () => { document.querySelector(`input[name="role"][value="${r}"]`).checked = false; applyFilters(); } }));
+  f.skills.forEach(s => tags.push({ label: s, clear: () => { document.querySelector(`input[name="skill"][value="${s}"]`).checked = false; applyFilters(); } }));
+
+  const tagHTML = tags.map((t, i) =>
+    `<span class="filter-tag">${t.label}<button class="filter-tag-remove" onclick="clearTag(${i})">×</button></span>`
+  ).join('');
+  bar.innerHTML = tagHTML;
+  sidebar.innerHTML = tags.length
+    ? `<div style="font-size:12px;color:var(--sidebar-muted);padding:4px 0 2px">${tags.length} active</div>`
+    : `<div style="font-size:12px;color:var(--sidebar-muted);padding:4px 0">No filters active</div>`;
+
+  window._activeTags = tags;
+}
+
+function clearTag(i) { window._activeTags[i].clear(); }
+
+// ── STATUS COUNTS ─────────────────────────────────────────────────────────────
+function updateCounts() {
+  const counts = { all: state.candidates.length, new: 0, shortlisted: 0, interviewed: 0, rejected: 0 };
+  state.candidates.forEach(c => { if (counts[c.status] !== undefined) counts[c.status]++; });
+  Object.entries(counts).forEach(([k, v]) => {
+    const el = document.getElementById(`cnt-${k}`);
+    if (el) el.textContent = v;
+  });
+}
+
+// ── SET STATUS ────────────────────────────────────────────────────────────────
+function setStatus(id, status) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+  c.status = status;
+  state.statuses[id] = status;
+  localStorage.setItem('c3a_statuses', JSON.stringify(state.statuses));
+  applyFilters();
+  toast(`${c.name} → ${capitalize(status)}`);
+  if (state.currentCandidateId === id) {
+    document.getElementById('modalStatusSelect').value = status;
+    renderModalTags(c);
+  }
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+let currentTab = 'profile';
+
+function openModal(id) {
+  const c = state.candidates.find(x => x.id === id);
+  if (!c) return;
+  state.currentCandidateId = id;
+
+  document.getElementById('modalAvatar').textContent = c.initials;
+  document.getElementById('modalName').textContent = c.name;
+  document.getElementById('modalRole').textContent = c.role;
+  renderModalTags(c);
+
+  // Profile
+  document.getElementById('m-email').innerHTML = `<a class="info-link" href="mailto:${c.email}">${c.email}</a>`;
+  document.getElementById('m-exp').textContent = c.experience === 'Fresher' ? 'Fresher' : c.experience === '1-2' ? '1–2 Years' : '3+ Years';
+  document.getElementById('m-linkedin').innerHTML = c.linkedin
+    ? `<a class="info-link" href="${c.linkedin}" target="_blank" rel="noopener">View LinkedIn ↗</a>`
+    : '<span style="color:var(--text-3)">Not provided</span>';
+  document.getElementById('m-portfolio').innerHTML = c.portfolio
+    ? `<a class="info-link" href="${c.portfolio}" target="_blank" rel="noopener">${c.portfolio.replace(/^https?:\/\//, '')} ↗</a>`
+    : '<span style="color:var(--text-3)">Not provided</span>';
+
+  const dots = Array.from({length:7}, (_,i) =>
+    `<div class="rating-dot ${i < c.aiComfort ? 'filled' : ''}"></div>`
+  ).join('');
+  document.getElementById('m-comfort').innerHTML = `<div class="rating-dots">${dots}</div><span class="rating-text">${c.aiComfort} / 7</span>`;
+  document.getElementById('m-tools').innerHTML = c.tools.map(t => `<span class="tool-chip">${t}</span>`).join('');
+  document.getElementById('m-skills').innerHTML = c.skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+
+  // Project
+  document.getElementById('m-project').innerHTML = `
+    <div class="project-title">${c.projectTitle}</div>
+    <div class="project-desc">${c.projectDescription}</div>
+    <div class="project-impact">${c.projectImpact}</div>
+    ${c.projectLink ? `<div style="margin-top:12px"><a class="info-link" href="${c.projectLink}" target="_blank" rel="noopener">${c.projectLink} ↗</a></div>` : ''}
+  `;
+
+  // Mindset
+  document.getElementById('m-automation').textContent = c.automationApproach;
+  document.getElementById('m-mindset').textContent = c.mindset;
+  document.getElementById('m-why').textContent = c.whyAIFirst;
+
+  // Notes
+  document.getElementById('notesArea').value = c.notes;
+
+  // Footer
+  document.getElementById('modalStatusSelect').value = c.status;
+  const portfolioBtn = document.getElementById('modalPortfolioBtn');
+  const linkedinBtn = document.getElementById('modalLinkedInBtn');
+  if (c.portfolio) { portfolioBtn.href = c.portfolio; portfolioBtn.style.display = ''; }
+  else portfolioBtn.style.display = 'none';
+  if (c.linkedin) { linkedinBtn.href = c.linkedin; linkedinBtn.style.display = ''; }
+  else linkedinBtn.style.display = 'none';
+
+  switchTab('profile');
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderModalTags(c) {
+  const scoreClass = c.score >= 80 ? 'score-high' : c.score >= 65 ? 'score-mid' : 'score-low-mid';
+  document.getElementById('modalTags').innerHTML = `
+    <span class="card-score ${scoreClass}" style="width:auto;height:24px;padding:0 10px;border-radius:6px;font-size:12px">Score ${c.score}</span>
+    <span class="status-badge status-${c.status}">${capitalize(c.status)}</span>
+    <span class="card-deployed">
+      <span class="${c.hasDeployedProject ? 'deployed-dot' : 'deployed-dot not-deployed-dot'}"></span>
+      ${c.hasDeployedProject ? 'Live project' : 'No live project'}
+    </span>
+  `;
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  state.currentCandidateId = null;
+}
+function closeModalOnOverlay(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.modal-tab').forEach((btn, i) => {
+    const tabs = ['profile','project','mindset','notes'];
+    btn.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.modal-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+function updateStatusFromModal() {
+  const id = state.currentCandidateId;
+  const status = document.getElementById('modalStatusSelect').value;
+  if (id) setStatus(id, status);
+}
+
+function saveNote() {
+  const id = state.currentCandidateId;
+  if (!id) return;
+  const val = document.getElementById('notesArea').value;
+  const c = state.candidates.find(x => x.id === id);
+  if (c) c.notes = val;
+  state.notes[id] = val;
+  localStorage.setItem('c3a_notes', JSON.stringify(state.notes));
+}
+
+// ── VIEW TOGGLE ───────────────────────────────────────────────────────────────
+function setView(v) {
+  state.view = v;
+  document.getElementById('cardViewBtn').classList.toggle('active', v === 'cards');
+  document.getElementById('tableViewBtn').classList.toggle('active', v === 'table');
+  document.getElementById('cardsGrid').classList.toggle('hidden', v === 'table');
+  document.getElementById('tableView').classList.toggle('visible', v === 'table');
+}
+
+// ── PRESETS ───────────────────────────────────────────────────────────────────
+function savePreset() {
+  const f = getFilters();
+  const hasFilters = f.search || f.status !== 'all' || f.comfort > 0 || f.deployed !== 'any' || f.exps.length || f.roles.length || f.skills.length;
+  if (!hasFilters) { toast('No active filters to save'); return; }
+  const name = prompt('Preset name:');
+  if (!name) return;
+  state.presets.push({ name, filters: f });
+  localStorage.setItem('c3a_presets', JSON.stringify(state.presets));
+  renderPresets();
+  toast(`Preset "${name}" saved`);
+}
+
+function loadPreset(i) {
+  const f = state.presets[i].filters;
+  clearAllFilters(true);
+  if (f.search) document.getElementById('globalSearch').value = f.search;
+  if (f.status) { const el = document.querySelector(`input[name="status"][value="${f.status}"]`); if(el) el.checked = true; }
+  if (f.comfort) { const el = document.querySelector(`input[name="comfort"][value="${f.comfort}"]`); if(el) el.checked = true; }
+  if (f.deployed) { const el = document.querySelector(`input[name="deployed"][value="${f.deployed}"]`); if(el) el.checked = true; }
+  f.exps?.forEach(e => { const el = document.querySelector(`input[name="exp"][value="${e}"]`); if(el) el.checked = true; });
+  f.roles?.forEach(r => { const el = document.querySelector(`input[name="role"][value="${r}"]`); if(el) el.checked = true; });
+  f.skills?.forEach(s => { const el = document.querySelector(`input[name="skill"][value="${s}"]`); if(el) el.checked = true; });
+  applyFilters();
+  toast(`Loaded "${state.presets[i].name}"`);
+}
+
+function deletePreset(i, e) {
+  e.stopPropagation();
+  state.presets.splice(i, 1);
+  localStorage.setItem('c3a_presets', JSON.stringify(state.presets));
+  renderPresets();
+}
+
+function renderPresets() {
+  document.getElementById('presetList').innerHTML = state.presets.length
+    ? state.presets.map((p, i) => `
+      <div class="preset-item" onclick="loadPreset(${i})">
+        <span class="preset-dot"></span>
+        <span>${p.name}</span>
+        <button class="preset-delete" onclick="deletePreset(${i},event)">×</button>
+      </div>`).join('')
+    : `<div style="font-size:12px;color:var(--sidebar-muted);padding:4px 0">No presets saved</div>`;
+}
+
+// ── CLEAR FILTERS ─────────────────────────────────────────────────────────────
+function clearAllFilters(silent) {
+  document.getElementById('globalSearch').value = '';
+  document.querySelector('input[name="status"][value="all"]').checked = true;
+  document.querySelector('input[name="comfort"][value="0"]').checked = true;
+  document.querySelector('input[name="deployed"][value="any"]').checked = true;
+  document.querySelectorAll('input[name="exp"]').forEach(i => i.checked = false);
+  document.querySelectorAll('input[name="role"]').forEach(i => i.checked = false);
+  document.querySelectorAll('input[name="skill"]').forEach(i => i.checked = false);
+  if (!silent) applyFilters();
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const data = state.filtered;
+  if (!data.length) { toast('No candidates to export'); return; }
+  const headers = ['Name','Email','Role','Experience','AI Comfort','Score','Skills','Tools','Has Live Project','Status','Applied Date','LinkedIn','Portfolio'];
+  const rows = data.map(c => [
+    c.name, c.email, c.role, c.experience, c.aiComfort, c.score,
+    c.skills.join('; '), c.tools.join('; '),
+    c.hasDeployedProject ? 'Yes' : 'No',
+    c.status, c.date, c.linkedin || '', c.portfolio || ''
+  ].map(v => `"${String(v).replace(/"/g,'""')}"`));
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = `c3a_candidates_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast(`Exported ${data.length} candidates`);
+}
+
+// ── MOBILE SIDEBAR ────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('mobileOverlay').classList.toggle('open');
+}
+
+// ── SORT TOGGLE (TABLE) ───────────────────────────────────────────────────────
+function toggleSort(col) {
+  const sel = document.getElementById('sortSelect');
+  const map = { name:'name', date:'date', comfort:'comfort', score:'score' };
+  if (map[col]) { sel.value = map[col]; applyFilters(); }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('globalSearch').focus();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
